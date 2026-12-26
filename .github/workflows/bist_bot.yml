@@ -9,6 +9,9 @@ on:
     - cron: '30 15 * * 1-5'
   workflow_dispatch: # GitHub üzerinden tek tıkla manuel test etmek için
 
+permissions:
+  contents: write
+
 jobs:
   run-bot:
     runs-on: ubuntu-latest
@@ -29,4 +32,20 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PAGES_URL: "https://Harun946.github.io/bist-haber-botu/"
         run: python bot.py
+
+      - name: index.html dosyasını StatiCrypt (AES-256) ile şifrele
+        env:
+          DASHBOARD_PASSWORD: ${{ secrets.DASHBOARD_PASSWORD }}
+        run: |
+          if [ -f index.html ]; then
+            npx --yes staticrypt index.html -p "$DASHBOARD_PASSWORD" -o index.html --remember 30 --template-title "BIST Teknik Rapor" --template-instructions "Dashboard'u görüntülemek için şifrenizi girin." --template-button "GİRİŞ YAP" --template-placeholder "Şifre" --template-remember "Beni 30 gün hatırla" --template-error "Hatalı şifre, tekrar deneyin."
+          fi
+
+      - name: Şifreli index.html dosyasını GitHub Pages için kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || (git commit -m "Günlük şifreli dashboard güncellemesi" && git push)
