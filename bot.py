@@ -459,10 +459,12 @@ def main():
     if all(len(html_stock_data.get(t, [])) > 0 for t in STOCKS):
         html_path = "index.html"
         generate_html_dashboard(html_stock_data, html_portfolio_meta, html_path)
-        send_telegram_document(
-            html_path,
-            "<b>📱 İnteraktif Portföy & Sepet Dashboard</b>\n<i>Telefonda üzerine dokunup açarak 1 yıllık Günlük/Haftalık/Aylık grafik ve Birleşik Sepet endeksini inceleyebilirsiniz.</i>",
-        )
+        pages_url = os.environ.get("PAGES_URL", "")
+        if pages_url:
+            send_telegram_message(
+                f"<b>📱 İnteraktif Portföy & Sepet Dashboard</b>\n"
+                f"👉 <a href=\"{pages_url}\">Raporu Safari'de / Tarayıcıda Aç</a>"
+            )
 
     summary = summarize_with_gemini("\n\n".join(raw_sections), "\n".join(portfolio_lines))
     final_message = f"<b>📰 Günlük KAP, Haber ve Portföy Bülteni</b>\n\n{summary}"
