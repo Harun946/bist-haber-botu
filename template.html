@@ -46,10 +46,26 @@
     </div>
   </footer>
 
+  <!-- Verileri JS sözdizimini kırmadan güvenli JSON bloğu olarak gömüyoruz -->
+  <script id="data-portfolio" type="application/json">{{PORTFOLIO_JSON}}</script>
+  <script id="data-stocks" type="application/json">{{STOCK_DATA_JSON}}</script>
+
   <script>
     const TR_MONTHS = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
-    const PORTFOLIO = JSON.parse('{{PORTFOLIO_JSON}}' === '{' + '{PORTFOLIO_JSON}}' ? '{}' : '{{PORTFOLIO_JSON}}');
-    const STOCK_DATA = JSON.parse('{{STOCK_DATA_JSON}}' === '{' + '{STOCK_DATA_JSON}}' ? '{}' : '{{STOCK_DATA_JSON}}');
+    function loadJsonBlock(id) {
+      try {
+        const el = document.getElementById(id);
+        if (!el) return {};
+        const raw = el.textContent.trim();
+        if (!raw || raw.startsWith("{{")) return {};
+        return JSON.parse(raw);
+      } catch (e) {
+        console.error("JSON parse error for", id, e);
+        return {};
+      }
+    }
+    const PORTFOLIO = loadJsonBlock("data-portfolio");
+    const STOCK_DATA = loadJsonBlock("data-stocks");
 
     let currentTab = "overview";
     let chartMode = "candle";
@@ -138,7 +154,7 @@
 
     function getMetrics(ticker) {
       const cfg = PORTFOLIO[ticker];
-      const rows = STOCK_DATA[ticker];
+      const rows = STOCK_DATA[ticker] || [];
       const last = rows[rows.length - 1];
       const prev = rows[rows.length - 2] || last;
       const dailyPct = ((last.close - prev.close) / prev.close) * 100;
@@ -157,6 +173,10 @@
     function render() {
       disposeCharts();
       const app = document.getElementById("app");
+      if (!Object.keys(PORTFOLIO).length || !Object.keys(STOCK_DATA).length) {
+        app.innerHTML = `<div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-5 text-sm"><b>Veri bulunamadı:</b> HTML dosyası şablon olarak açılmış veya JSON verisi yüklenememiş.</div>`;
+        return;
+      }
       if (currentTab === "overview") renderOverview(app);
       else if (currentTab === "portfolio") renderPortfolio(app);
       else renderStockSection(app, currentTab);
