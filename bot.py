@@ -457,7 +457,7 @@ def main():
 
     # İnteraktif HTML Dashboard dosyasını üret ve Telegram'a gönder
     if all(len(html_stock_data.get(t, [])) > 0 for t in STOCKS):
-        html_path = "bist_rapor.html"
+        html_path = "index.html"
         generate_html_dashboard(html_stock_data, html_portfolio_meta, html_path)
         send_telegram_document(
             html_path,
