@@ -6,7 +6,6 @@ import numpy as np
 import requests
 import yfinance as yf
 import matplotlib.pyplot as plt
-import matplotlib.dates as mdates
 from matplotlib.patches import Rectangle
 from google import genai
 
@@ -179,13 +178,11 @@ def generate_1m_chart(ticker, info, full_df, output_path):
     ax_price.plot(x, plot_df["SMA5"].values, color="#0284c7", linewidth=1.6, label="5 Günlük Ort. (SMA 5)", zorder=4)
     ax_price.plot(x, plot_df["SMA20"].values, color="#d97706", linewidth=1.6, label="20 Günlük Ort. (SMA 20)", zorder=4)
 
-    # Direnç & Destek
     ax_price.axhline(high_1m, color="#64748b", linestyle="--", linewidth=0.9)
     ax_price.axhline(low_1m, color="#64748b", linestyle="--", linewidth=0.9)
     ax_price.text(x[-1] - 0.5, high_1m, f"1A Direnç: {high_1m:.2f}", color="#1e293b", fontsize=8, va="bottom", ha="right", fontweight="bold")
     ax_price.text(x[-1] - 0.5, low_1m, f"1A Destek: {low_1m:.2f}", color="#1e293b", fontsize=8, va="top", ha="right", fontweight="bold")
 
-    # Son fiyat etiketi
     ax_price.axhline(last_price, color="#0f172a", linestyle=":", linewidth=0.8, alpha=0.6)
     ax_price.text(
         len(plot_df) - 0.2, last_price, f" {last_price:.2f} TL ",
@@ -254,7 +251,6 @@ def generate_since_buy_chart(ticker, info, full_df, output_path):
     ax_price.plot(x, plot_df["SMA5"].values, color="#0284c7", linewidth=1.3, alpha=0.85, label="SMA 5", zorder=4)
     ax_price.plot(x, plot_df["SMA20"].values, color="#d97706", linewidth=1.3, alpha=0.85, label="SMA 20", zorder=4)
 
-    # Trend kanalı (basit doğrusal regresyon çizgisi + yumuşak bant)
     if len(x) >= 3:
         slope, intercept = np.polyfit(x, closes, 1)
         trend_y = slope * x + intercept
@@ -262,7 +258,6 @@ def generate_since_buy_chart(ticker, info, full_df, output_path):
         ax_price.plot(x, trend_y, color=pnl_color, linewidth=1.8, alpha=0.8, label="Trend Yönü", zorder=4)
         ax_price.fill_between(x, trend_y - std_err, trend_y + std_err, color=pnl_color, alpha=0.09, zorder=1)
 
-    # Maliyet çizgisi ve alım noktası
     ax_price.axhline(buy_price, color="#b45309", linestyle="--", linewidth=1.3, zorder=3)
     ax_price.text(x[-1] - 0.5, buy_price, f"Maliyet: {buy_price:.2f} TL", color="#92400e", fontsize=8, va="bottom", ha="right", fontweight="bold")
     ax_price.scatter([0], [buy_price], color="#0f172a", s=65, zorder=5)
@@ -278,13 +273,11 @@ def generate_since_buy_chart(ticker, info, full_df, output_path):
         zorder=6,
     )
 
-    # Destek / Direnç
     ax_price.axhline(period_high, color="#64748b", linestyle=":", linewidth=0.9)
     ax_price.axhline(period_low, color="#64748b", linestyle=":", linewidth=0.9)
     ax_price.text(x[-1] - 0.5, period_high, f"Direnç: {period_high:.2f} TL", color="#334155", fontsize=7.8, va="bottom", ha="right")
     ax_price.text(x[-1] - 0.5, period_low, f"Destek: {period_low:.2f} TL", color="#334155", fontsize=7.8, va="top", ha="right")
 
-    # Ortada net kâr/zarar rozeti
     ax_price.text(
         0.5, 0.88,
         f"{pnl_arrow} {pnl_pct:+.2f}% ({diff_tl:+.2f} TL)  •  {durum_txt}",
@@ -298,7 +291,6 @@ def generate_since_buy_chart(ticker, info, full_df, output_path):
         zorder=6,
     )
 
-    # Sağda güncel fiyat etiketi
     ax_price.text(
         len(plot_df) - 0.2, last_price, f" {last_price:.2f} TL ",
         color="white", fontsize=8.5, fontweight="bold", va="center", ha="left",
@@ -322,4 +314,87 @@ def generate_since_buy_chart(ticker, info, full_df, output_path):
 
     return f"{ticker}: Alım={buy_price:.2f} TL ({info['buy_date']}) | Son={last_price:.2f} TL | K/Z={pnl_pct:+.2f}% ({durum_txt}) | Günlük={daily_pct:+.2f}%"
 
-def summarize_with_gemini(news_data
+def summarize_with_gemini(news_data, portfolio_summary):
+    client = genai.Client(api_key=GEMINI_API_KEY)
+    prompt = f"""
+Sen veri odaklı bir Borsa İstanbul (BIST) haber ve KAP analistisin.
+Aşağıda son 24 saatte çıkan KAP bildirimleri, haberler ve kullanıcının kişisel portföy özeti yer alıyor.
+
+KURALLAR:
+1. SADECE aşağıda verilen haberlere, KAP metinlerine ve fiyat verilerine sadık kal. Kesinlikle uydurma bilgi, hedef fiyat veya yatırım tavsiyesi (al/sat/tut) verme.
+2. Her hisse için şu yapıyı kullan:
+   <b>HİSSE - Şirket Adı</b>
+   • (Varsa) KAP ve önemli haberleri en fazla 2-3 kısa maddede özetle. Yoksa "Son 24 saatte öne çıkan yeni bir KAP/haber bulunamadı." yaz.
+   • <i>Fiyat Etkisi Yorumu:</i> Verilen habere dayanarak <b>Olumlu</b>, <b>Olumsuz</b> veya <b>Nötr</b> olarak etiketle ve 1-2 cümleyle sadece verilen gerekçeyi açıkla. Haber yoksa <b>Nötr</b> yaz.
+   • <i>Portföy Durumu:</i> Verilen maliyet, güncel fiyat ve kâr/zarar oranını 1 kısa cümlede özetle.
+3. Çıktıda sadece Telegram HTML etiketleri (<b>, <i>, <a href="...">) kullan. Markdown (** veya #) kullanma.
+
+Kişisel Portföy Özeti:
+{portfolio_summary}
+
+Haber ve KAP Verileri:
+{news_data}
+"""
+    response = client.models.generate_content(
+        model="gemini-3.5-flash-lite",
+        contents=prompt,
+    )
+    return response.text
+
+def send_telegram_photo(photo_path, caption):
+    url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendPhoto"
+    with open(photo_path, "rb") as photo:
+        files = {"photo": photo}
+        data = {"chat_id": TELEGRAM_CHAT_ID, "caption": caption, "parse_mode": "HTML"}
+        res = requests.post(url, data=data, files=files, timeout=30)
+        res.raise_for_status()
+
+def send_telegram_message(text):
+    url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
+    payload = {
+        "chat_id": TELEGRAM_CHAT_ID,
+        "text": text,
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+    }
+    res = requests.post(url, json=payload, timeout=30)
+    res.raise_for_status()
+
+def main():
+    raw_sections = []
+    portfolio_lines = []
+
+    for ticker, info in STOCKS.items():
+        df = yf.download(info["yf_symbol"], start="2026-07-15", interval="1d", progress=False)
+        if not df.empty:
+            if hasattr(df.columns, "levels"):
+                df.columns = df.columns.get_level_values(0)
+            df["SMA5"] = df["Close"].rolling(5).mean()
+            df["SMA20"] = df["Close"].rolling(20).mean()
+            df["RSI14"] = calc_rsi(df["Close"], 14)
+
+            p1 = f"{ticker}_1m.png"
+            p2 = f"{ticker}_since_buy.png"
+
+            generate_1m_chart(ticker, info, df, p1)
+            send_telegram_photo(p1, f"<b>📊 {ticker} ({info['name']}) — Son 1 Aylık Teknik Görünüm</b>")
+
+            p_summary = generate_since_buy_chart(ticker, info, df, p2)
+            portfolio_lines.append(p_summary)
+            send_telegram_photo(p2, f"<b>📈 {ticker} ({info['name']}) — Alımdan Bugüne Trend & Kâr/Zarar</b>")
+        else:
+            portfolio_lines.append(f"{ticker}: Fiyat verisi alınamadı.")
+
+        kap_items = fetch_rss(info["kap_query"], max_items=4, when="1d")
+        news_items = fetch_rss(info["news_query"], max_items=6, when="1d")
+        section = [f"### {ticker} - {info['name']}"]
+        section.append("KAP Bildirimleri:\n" + ("\n".join(kap_items) if kap_items else "Yeni KAP yok."))
+        section.append("Haberler:\n" + ("\n".join(news_items) if news_items else "Yeni haber yok."))
+        raw_sections.append("\n".join(section))
+
+    summary = summarize_with_gemini("\n\n".join(raw_sections), "\n".join(portfolio_lines))
+    final_message = f"<b>📰 Günlük KAP, Haber ve Portföy Bülteni</b>\n\n{summary}"
+    send_telegram_message(final_message)
+
+if __name__ == "__main__":
+    main()
