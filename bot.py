@@ -1,4 +1,5 @@
 import os
+import json
 import urllib.parse
 from datetime import datetime
 import feedparser
@@ -16,6 +17,7 @@ TELEGRAM_CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
 STOCKS = {
     "KRDMD": {
         "name": "Kardemir (D)",
+        "sector": "Demir - Çelik",
         "yf_symbol": "KRDMD.IS",
         "buy_date": "2026-09-01",
         "buy_price": 44.56,
@@ -24,6 +26,7 @@ STOCKS = {
     },
     "KCAER": {
         "name": "Kocaer Çelik",
+        "sector": "Demir - Çelik / Profil",
         "yf_symbol": "KCAER.IS",
         "buy_date": "2026-09-01",
         "buy_price": 15.30,
@@ -55,32 +58,36 @@ def fetch_rss(query, max_items=6, when="1d"):
     rss_url = f"https://news.google.com/rss/search?q={encoded_query}&hl=tr&gl=TR&ceid=TR:tr"
     feed = feedparser.parse(rss_url)
     articles = []
+    structured = []
     for entry in feed.entries[:max_items]:
         title = entry.get("title", "")
         link = entry.get("link", "")
         published = entry.get("published", "")
         articles.append(f"- {title} ({published})\n  Link: {link}")
-    return articles
+        structured.append({
+            "title": title,
+            "date": published[:16] if published else "Güncel",
+            "impact": "Nötr",
+            "comment": "Haber detayı için Telegram özetini ve kaynağı inceleyebilirsiniz."
+        })
+    return articles, structured
 
 def _setup_corporate_frame(title_left, title_right, subtitle_line, footer_items):
     """Seçenek 2: Kurumsal Açık Tema (Bloomberg / Aracı Kurum Bülteni) ana şablonu."""
     plt.style.use("default")
     fig = plt.figure(figsize=(12.5, 7.0), facecolor="#ffffff")
 
-    # Üst koyu lacivert başlık bandı
     header_ax = fig.add_axes([0, 0.905, 1, 0.095], facecolor="#0f172a")
     header_ax.axis("off")
     header_ax.text(0.025, 0.50, title_left, color="white", fontsize=14, fontweight="bold", va="center")
     header_ax.text(0.975, 0.50, title_right, color="#e2e8f0", fontsize=10, fontweight="bold", va="center", ha="right")
 
-    # Alt bilgi şeridi
     info_ax = fig.add_axes([0.025, 0.795, 0.95, 0.09], facecolor="white")
     info_ax.axis("off")
     info_ax.text(0.0, 0.52, subtitle_line["ticker"], color="#0f172a", fontsize=13, fontweight="bold", va="center")
     info_ax.text(subtitle_line.get("metrics_x", 0.24), 0.52, subtitle_line["metrics"], color="#1e293b", fontsize=9.5, va="center")
     info_ax.plot([0, 1], [0.05, 0.05], color="#cbd5e1", linewidth=1.0)
 
-    # Fiyat ve Hacim eksenleri
     ax_price = fig.add_axes([0.03, 0.27, 0.895, 0.48], facecolor="#f8fafc")
     ax_vol = fig.add_axes([0.03, 0.135, 0.895, 0.115], sharex=ax_price, facecolor="#f8fafc")
 
@@ -93,7 +100,6 @@ def _setup_corporate_frame(title_left, title_right, subtitle_line, footer_items)
         ax.yaxis.tick_right()
         ax.tick_params(colors="#334155", labelsize=8.5)
 
-    # Özet veriler şeridi
     footer_ax = fig.add_axes([0.025, 0.02, 0.95, 0.08], facecolor="white")
     footer_ax.axis("off")
     footer_ax.plot([0, 1], [0.95, 0.95], color="#cbd5e1", linewidth=0.9)
@@ -139,7 +145,6 @@ def _draw_candles(ax_price, ax_vol, plot_df):
     return x, opens, highs, lows, closes, volumes
 
 def generate_1m_chart(ticker, info, full_df, output_path):
-    """1. Grafik: Kurumsal Açık Tema - Son 1 Aylık Teknik Görünüm."""
     plot_df = full_df.tail(22).copy()
     last_date = plot_df.index[-1]
     last_price = float(plot_df["Close"].iloc[-1])
@@ -203,7 +208,6 @@ def generate_1m_chart(ticker, info, full_df, output_path):
     plt.close(fig)
 
 def generate_since_buy_chart(ticker, info, full_df, output_path):
-    """2. Grafik: Kurumsal Açık Tema - Alım Tarihinden Bugüne Trend & Kâr/Zarar."""
     buy_dt = datetime.strptime(info["buy_date"], "%Y-%m-%d")
     buy_price = float(info["buy_price"])
 
@@ -314,6 +318,24 @@ def generate_since_buy_chart(ticker, info, full_df, output_path):
 
     return f"{ticker}: Alım={buy_price:.2f} TL ({info['buy_date']}) | Son={last_price:.2f} TL | K/Z={pnl_pct:+.2f}% ({durum_txt}) | Günlük={daily_pct:+.2f}%"
 
+def generate_html_dashboard(stock_data_dict, portfolio_meta, output_path):
+    """template.html şablonunu okuyup gerçek verileri içine yerleştirir."""
+    today_str = fmt_tr_date(datetime.now())
+    portfolio_json = json.dumps(portfolio_meta, ensure_ascii=False)
+    stock_data_json = json.dumps(stock_data_dict, ensure_ascii=False)
+
+    with open("template.html", "r", encoding="utf-8") as f:
+        html = f.read()
+
+    html = (
+        html.replace("{{TODAY_STR}}", today_str)
+            .replace("{{PORTFOLIO_JSON}}", portfolio_json)
+            .replace("{{STOCK_DATA_JSON}}", stock_data_json)
+    )
+
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.write(html)
+
 def summarize_with_gemini(news_data, portfolio_summary):
     client = genai.Client(api_key=GEMINI_API_KEY)
     prompt = f"""
@@ -349,6 +371,14 @@ def send_telegram_photo(photo_path, caption):
         res = requests.post(url, data=data, files=files, timeout=30)
         res.raise_for_status()
 
+def send_telegram_document(doc_path, caption):
+    url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendDocument"
+    with open(doc_path, "rb") as doc:
+        files = {"document": doc}
+        data = {"chat_id": TELEGRAM_CHAT_ID, "caption": caption, "parse_mode": "HTML"}
+        res = requests.post(url, data=data, files=files, timeout=30)
+        res.raise_for_status()
+
 def send_telegram_message(text):
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
     payload = {
@@ -363,9 +393,12 @@ def send_telegram_message(text):
 def main():
     raw_sections = []
     portfolio_lines = []
+    html_stock_data = {}
+    html_portfolio_meta = {}
 
     for ticker, info in STOCKS.items():
-        df = yf.download(info["yf_symbol"], start="2026-07-15", interval="1d", progress=False)
+        # Son 1 yıllık gerçek veriyi çek
+        df = yf.download(info["yf_symbol"], period="1y", interval="1d", progress=False)
         if not df.empty:
             if hasattr(df.columns, "levels"):
                 df.columns = df.columns.get_level_values(0)
@@ -373,6 +406,7 @@ def main():
             df["SMA20"] = df["Close"].rolling(20).mean()
             df["RSI14"] = calc_rsi(df["Close"], 14)
 
+            # PNG grafikleri oluştur ve gönder
             p1 = f"{ticker}_1m.png"
             p2 = f"{ticker}_since_buy.png"
 
@@ -382,15 +416,53 @@ def main():
             p_summary = generate_since_buy_chart(ticker, info, df, p2)
             portfolio_lines.append(p_summary)
             send_telegram_photo(p2, f"<b>📈 {ticker} ({info['name']}) — Alımdan Bugüne Trend & Kâr/Zarar</b>")
+
+            # HTML Dashboard için günlük 1 yıllık veri listesi
+            rows = []
+            for dt, row in df.iterrows():
+                rows.append({
+                    "date": dt.strftime("%Y-%m-%d"),
+                    "open": round(float(row["Open"]), 2),
+                    "high": round(float(row["High"]), 2),
+                    "low": round(float(row["Low"]), 2),
+                    "close": round(float(row["Close"]), 2),
+                    "volume": int(row["Volume"]) if not np.isnan(row["Volume"]) else 0,
+                })
+            html_stock_data[ticker] = rows
         else:
             portfolio_lines.append(f"{ticker}: Fiyat verisi alınamadı.")
+            html_stock_data[ticker] = []
 
-        kap_items = fetch_rss(info["kap_query"], max_items=4, when="1d")
-        news_items = fetch_rss(info["news_query"], max_items=6, when="1d")
+        kap_items, kap_struct = fetch_rss(info["kap_query"], max_items=4, when="1d")
+        news_items, news_struct = fetch_rss(info["news_query"], max_items=6, when="1d")
+
+        html_portfolio_meta[ticker] = {
+            "ticker": ticker,
+            "name": info["name"],
+            "sector": info["sector"],
+            "buyDate": info["buy_date"],
+            "buyPrice": info["buy_price"],
+            "news": (kap_struct + news_struct)[:5] or [{
+                "title": "Son 24 saatte öne çıkan yeni bir KAP/haber bulunamadı.",
+                "date": "Güncel",
+                "impact": "Nötr",
+                "comment": ""
+            }],
+        }
+
         section = [f"### {ticker} - {info['name']}"]
         section.append("KAP Bildirimleri:\n" + ("\n".join(kap_items) if kap_items else "Yeni KAP yok."))
         section.append("Haberler:\n" + ("\n".join(news_items) if news_items else "Yeni haber yok."))
         raw_sections.append("\n".join(section))
+
+    # İnteraktif HTML Dashboard dosyasını üret ve Telegram'a gönder
+    if all(len(html_stock_data.get(t, [])) > 0 for t in STOCKS):
+        html_path = "bist_rapor.html"
+        generate_html_dashboard(html_stock_data, html_portfolio_meta, html_path)
+        send_telegram_document(
+            html_path,
+            "<b>📱 İnteraktif Portföy & Sepet Dashboard</b>\n<i>Telefonda üzerine dokunup açarak 1 yıllık Günlük/Haftalık/Aylık grafik ve Birleşik Sepet endeksini inceleyebilirsiniz.</i>",
+        )
 
     summary = summarize_with_gemini("\n\n".join(raw_sections), "\n".join(portfolio_lines))
     final_message = f"<b>📰 Günlük KAP, Haber ve Portföy Bülteni</b>\n\n{summary}"
