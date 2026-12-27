@@ -319,8 +319,9 @@ def generate_since_buy_chart(ticker, info, full_df, output_path):
     return f"{ticker}: Alım={buy_price:.2f} TL ({info['buy_date']}) | Son={last_price:.2f} TL | K/Z={pnl_pct:+.2f}% ({durum_txt}) | Günlük={daily_pct:+.2f}%"
 
 def generate_html_dashboard(stock_data_dict, portfolio_meta, output_path):
-    """template.html şablonunu okuyup gerçek verileri içine yerleştirir."""
+    """template.html şablonunu okuyup gerçek verileri güvenli şekilde içine yerleştirir."""
     today_str = fmt_tr_date(datetime.now())
+    # Tek tırnak (') ve ters eğik çizgi kaynaklı JS çökmesini önlemek için <script type="application/json"> veya escape kullanıyoruz
     portfolio_json = json.dumps(portfolio_meta, ensure_ascii=False)
     stock_data_json = json.dumps(stock_data_dict, ensure_ascii=False)
 
@@ -397,11 +398,12 @@ def main():
     html_portfolio_meta = {}
 
     for ticker, info in STOCKS.items():
-        # Son 1 yıllık gerçek veriyi çek
-        df = yf.download(info["yf_symbol"], period="1y", interval="1d", progress=False)
+        # Tüm zamanlar gerçek veriyi çek (start="2000-01-01" en garanti yöntemdir)
+        df = yf.download(info["yf_symbol"], start="2000-01-01", interval="1d", progress=False)
         if not df.empty:
             if hasattr(df.columns, "levels"):
                 df.columns = df.columns.get_level_values(0)
+            df = df.dropna(subset=["Open", "High", "Low", "Close"])
             df["SMA5"] = df["Close"].rolling(5).mean()
             df["SMA20"] = df["Close"].rolling(20).mean()
             df["RSI14"] = calc_rsi(df["Close"], 14)
@@ -417,7 +419,7 @@ def main():
             portfolio_lines.append(p_summary)
             send_telegram_photo(p2, f"<b>📈 {ticker} ({info['name']}) — Alımdan Bugüne Trend & Kâr/Zarar</b>")
 
-            # HTML Dashboard için günlük 1 yıllık veri listesi
+            # HTML Dashboard için tüm zamanlar günlük veri listesi
             rows = []
             for dt, row in df.iterrows():
                 rows.append({
@@ -454,8 +456,7 @@ def main():
         section.append("KAP Bildirimleri:\n" + ("\n".join(kap_items) if kap_items else "Yeni KAP yok."))
         section.append("Haberler:\n" + ("\n".join(news_items) if news_items else "Yeni haber yok."))
         raw_sections.append("\n".join(section))
-
-    # İnteraktif HTML Dashboard dosyasını üret ve Telegram'a gönder
+    # İnteraktif HTML Dashboard dosyasını üret ve GitHub Pages için index.html olarak kaydet
     if all(len(html_stock_data.get(t, [])) > 0 for t in STOCKS):
         html_path = "index.html"
         generate_html_dashboard(html_stock_data, html_portfolio_meta, html_path)
