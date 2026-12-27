@@ -3,49 +3,53 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BIST Günlük Teknik Rapor & Portföy Dashboard</title>
+  <title>BIST Teknik Rapor • İnteraktif Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0f172a; }
-    .tab-active { background-color: #ffffff; color: #0f172a; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
+    body { background: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .tab-active { background: #ffffff; color: #0f172a; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
     .tab-inactive { color: #cbd5e1; }
-    .tab-inactive:hover { color: #ffffff; background-color: rgba(255, 255, 255, 0.08); }
-    .pill-active { background-color: #0f172a; color: #ffffff; }
-    .pill-inactive { background-color: #e2e8f0; color: #334155; }
+    .tab-inactive:hover { color: #ffffff; background: rgba(255,255,255,0.08); }
+    .pill-active { background: #0f172a; color: #ffffff; }
+    .pill-inactive { background: #f1f5f9; color: #475569; }
     .chart-box { width: 100%; height: 340px; }
-    @media (min-width: 768px) { .chart-box { height: 420px; } }
+    @media (min-width: 640px) { .chart-box { height: 420px; } }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
-  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-2.5 sm:px-6 py-2 flex flex-col md:flex-row md:items-center md:justify-between gap-1.5">
-      <div class="flex items-center justify-between md:block">
-        <div class="flex items-center gap-1.5">
-          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
-          <h1 class="text-xs sm:text-base font-extrabold tracking-tight">BIST TEKNİK RAPOR</h1>
+<body class="min-h-screen flex flex-col text-slate-900">
+
+  <!-- Üst Başlık & Navigasyon -->
+  <header class="bg-slate-900 text-white sticky top-0 z-50 shadow-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight">BIST TEKNİK RAPOR</h1>
         </div>
         <p class="text-[10px] sm:text-xs text-slate-400">{{TODAY_STR}}</p>
       </div>
       <nav class="flex items-center bg-slate-800/80 p-0.5 rounded-lg w-full sm:w-auto overflow-x-auto">
-        <button onclick="switchTab('overview')" id="tab-overview" class="tab-active flex-1 sm:flex-none px-2 sm:px-4 py-1 rounded-md text-[11px] sm:text-sm font-semibold whitespace-nowrap">Genel Özet</button>
-        <button onclick="switchTab('KRDMD')" id="tab-KRDMD" class="tab-inactive flex-1 sm:flex-none px-2 sm:px-4 py-1 rounded-md text-[11px] sm:text-sm font-semibold whitespace-nowrap">KRDMD</button>
-        <button onclick="switchTab('KCAER')" id="tab-KCAER" class="tab-inactive flex-1 sm:flex-none px-2 sm:px-4 py-1 rounded-md text-[11px] sm:text-sm font-semibold whitespace-nowrap">KCAER</button>
-        <button onclick="switchTab('portfolio')" id="tab-portfolio" class="tab-inactive flex-1 sm:flex-none px-2 sm:px-4 py-1 rounded-md text-[11px] sm:text-sm font-semibold whitespace-nowrap">Sepet</button>
+        <button onclick="switchTab('overview')" id="tab-overview" class="tab-active flex-1 sm:flex-none px-2.5 sm:px-4 py-1.5 rounded-md text-[11px] sm:text-sm font-semibold whitespace-nowrap">Genel Özet</button>
+        <button onclick="switchTab('KRDMD')" id="tab-KRDMD" class="tab-inactive flex-1 sm:flex-none px-2.5 sm:px-4 py-1.5 rounded-md text-[11px] sm:text-sm font-semibold whitespace-nowrap">KRDMD</button>
+        <button onclick="switchTab('KCAER')" id="tab-KCAER" class="tab-inactive flex-1 sm:flex-none px-2.5 sm:px-4 py-1.5 rounded-md text-[11px] sm:text-sm font-semibold whitespace-nowrap">KCAER</button>
+        <button onclick="switchTab('portfolio')" id="tab-portfolio" class="tab-inactive flex-1 sm:flex-none px-2.5 sm:px-4 py-1.5 rounded-md text-[11px] sm:text-sm font-semibold whitespace-nowrap">Sepet</button>
       </nav>
     </div>
   </header>
 
-  <main id="app" class="flex-1 max-w-7xl w-full mx-auto px-1 sm:px-6 py-2 sm:py-5 space-y-2.5 sm:space-y-4"></main>
+  <!-- Ana İçerik -->
+  <main id="app" class="flex-1 max-w-7xl w-full mx-auto px-2 sm:px-6 py-3 sm:py-5 space-y-3 sm:space-y-4"></main>
 
-  <footer class="bg-white border-t border-slate-200 py-2.5 mt-4">
+  <footer class="bg-white border-t border-slate-200 py-2.5 mt-6">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-1 text-[10px] sm:text-xs text-slate-500">
       <span>Kaynak: BIST / Yahoo Finance Verileri</span>
-      <span>Kişisel Takip • Yatırım Tavsiyesi Değildir</span>
+      <span>Kişisel Portföy Takip • Yatırım Tavsiyesi Değildir</span>
     </div>
   </footer>
 
+  <!-- Bot tarafından doldurulacak gerçek JSON verileri -->
   <script id="data-portfolio" type="application/json">{{PORTFOLIO_JSON}}</script>
   <script id="data-stocks" type="application/json">{{STOCK_DATA_JSON}}</script>
 
@@ -53,6 +57,7 @@
     const TR_MONTHS = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
     const isMobile = () => window.innerWidth < 640;
 
+    // Güvenli JSON yükleyici
     function loadJsonBlock(id) {
       try {
         const el = document.getElementById(id);
@@ -65,16 +70,23 @@
         return {};
       }
     }
+
     const PORTFOLIO = loadJsonBlock("data-portfolio");
     const STOCK_DATA = loadJsonBlock("data-stocks");
 
+    // Uygulama Durumu
     let currentTab = "overview";
     let chartMode = "candle";
     let showSMA = true;
     let tf1 = "daily";
     let tf2 = "daily";
-    let tfPortfolio = "daily";
+    let rsiPeriod = 14; // Varsayılan RSI(14) — 9 / 14 / 21 seçilebilir
     let activeCharts = [];
+
+    function disposeCharts() {
+      activeCharts.forEach(c => { try { c.dispose(); } catch (e) {} });
+      activeCharts = [];
+    }
 
     function fmtDateShort(iso) { const [y, m, d] = iso.split("-"); return `${d} ${TR_MONTHS[parseInt(m, 10) - 1]}`; }
     function fmtDateTR(iso) { const [y, m, d] = iso.split("-"); return `${d}.${m}.${y}`; }
@@ -99,6 +111,13 @@
       return Number((100 - 100 / (1 + (gains / period) / (losses / period))).toFixed(1));
     }
 
+    // 3 kademeli RSI renklendirme (30 / 70 eşikleri) — Aşırı Satım: Kırmızı, Aşırı Alım: Yeşil
+    function getRsiStyle(rsi) {
+      if (rsi <= 30) return { text: "text-red-600", bg: "bg-red-50 border-red-200", label: "Aşırı Satım" };
+      if (rsi >= 70) return { text: "text-emerald-700", bg: "bg-emerald-50 border-emerald-200", label: "Aşırı Alım" };
+      return { text: "text-slate-700", bg: "bg-slate-100 border-slate-200", label: "Nötr" };
+    }
+
     function getWeekKey(iso) {
       const d = new Date(iso + "T00:00:00");
       const day = d.getDay() || 7;
@@ -110,19 +129,29 @@
       if (timeframe === "daily") return rows.map(r => ({ ...r, label: fmtDateShort(r.date), tooltipDate: fmtDateTR(r.date) }));
       const map = new Map();
       rows.forEach(r => {
-        const key = timeframe === "weekly" ? getWeekKey(r.date) : r.date.slice(0, 7);
-        if (!map.has(key)) map.set(key, { date: r.date, startDate: r.date, endDate: r.date, open: r.open, high: r.high, low: r.low, close: r.close, volume: r.volume });
-        else {
+        let key;
+        if (timeframe === "weekly") key = getWeekKey(r.date);
+        else if (timeframe === "monthly") key = r.date.slice(0, 7);
+        else key = r.date.slice(0, 4); // yearly
+        if (!map.has(key)) {
+          map.set(key, { date: r.date, startDate: r.date, endDate: r.date, open: r.open, high: r.high, low: r.low, close: r.close, volume: r.volume });
+        } else {
           const g = map.get(key);
-          g.high = Math.max(g.high, r.high); g.low = Math.min(g.low, r.low);
-          g.close = r.close; g.endDate = r.date; g.volume += r.volume;
+          g.high = Math.max(g.high, r.high);
+          g.low = Math.min(g.low, r.low);
+          g.close = r.close;
+          g.endDate = r.date;
+          g.volume += r.volume;
         }
       });
       return Array.from(map.entries()).map(([key, g]) => {
         if (timeframe === "weekly") return { ...g, label: fmtDateShort(g.startDate), tooltipDate: `${fmtDateTR(g.startDate)} – ${fmtDateTR(g.endDate)}` };
-        const [y, m] = key.split("-");
-        const lbl = `${TR_MONTHS[parseInt(m, 10) - 1]} ${y}`;
-        return { ...g, label: lbl, tooltipDate: lbl };
+        if (timeframe === "monthly") {
+          const [y, m] = key.split("-");
+          const lbl = `${TR_MONTHS[parseInt(m, 10) - 1]} ${y}`;
+          return { ...g, label: lbl, tooltipDate: lbl };
+        }
+        return { ...g, label: key, tooltipDate: `${key} Yılı` };
       });
     }
 
@@ -131,27 +160,19 @@
       if (n < 2) return values;
       let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
       for (let i = 0; i < n; i++) { sumX += i; sumY += values[i]; sumXY += i * values[i]; sumXX += i * i; }
-      const denom = n * sumXX - sumX * sumX;
-      if (denom === 0) return values;
-      const slope = (n * sumXY - sumX * sumY) / denom;
+      const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX || 1);
       const intercept = (sumY - slope * sumX) / n;
       return values.map((_, i) => Number((slope * i + intercept).toFixed(2)));
     }
 
-    function disposeCharts() { activeCharts.forEach(c => { if (c && !c.isDisposed()) c.dispose(); }); activeCharts = []; }
-    function switchTab(tab) {
-      currentTab = tab;
-      ["overview", "KRDMD", "KCAER", "portfolio"].forEach(id => {
-        const el = document.getElementById("tab-" + id);
-        if (el) el.className = el.className.replace(/tab-(active|inactive)/, id === tab ? "tab-active" : "tab-inactive");
-      });
-      render();
+    function getPeriodStats(rows, lastClose, fallbackPrice) {
+      if (!rows || !rows.length) return { low: lastClose, high: lastClose, pct: 0 };
+      const low = Math.min(...rows.map(r => r.low));
+      const high = Math.max(...rows.map(r => r.high));
+      const base = fallbackPrice !== undefined ? fallbackPrice : rows[0].close;
+      const pct = base > 0 ? ((lastClose - base) / base) * 100 : 0;
+      return { low, high, pct };
     }
-    function setChartMode(m) { chartMode = m; render(); }
-    function toggleSMA() { showSMA = !showSMA; render(); }
-    function setTf1(tf) { tf1 = tf; render(); }
-    function setTf2(tf) { tf2 = tf; render(); }
-    function setTfPortfolio(tf) { tfPortfolio = tf; render(); }
 
     function getMetrics(ticker) {
       const cfg = PORTFOLIO[ticker];
@@ -162,14 +183,42 @@
       const diffTL = last.close - cfg.buyPrice;
       const pnlPct = (diffTL / cfg.buyPrice) * 100;
       const daysHeld = Math.round((new Date(last.date) - new Date(cfg.buyDate)) / 86400000);
-      const sinceBuy = rows.filter(r => r.date >= cfg.buyDate);
+      const sinceBuyRaw = rows.filter(r => r.date >= cfg.buyDate);
+      const sinceBuy = sinceBuyRaw.length ? sinceBuyRaw : rows.slice(-22);
       const closes = rows.map(r => r.close);
-      const sma5 = calcSMA(closes, 5).filter(v => v !== null).slice(-1)[0] || last.close;
-      const sma20 = calcSMA(closes, 20).filter(v => v !== null).slice(-1)[0] || last.close;
-      const rsi14 = calcRSI(closes, 14);
+      const rsiVal = calcRSI(closes, rsiPeriod);
       const last22 = rows.slice(-22);
-      return { cfg, rows, sinceBuy: sinceBuy.length ? sinceBuy : last22, last, dailyPct, diffTL, pnlPct, daysHeld, sma5, sma20, rsi14, high1m: Math.max(...last22.map(r => r.high)), low1m: Math.min(...last22.map(r => r.low)) };
+      const yearStart = `${last.date.slice(0, 4)}-01-01`;
+      const ytdRows = rows.filter(r => r.date >= yearStart);
+      const last1y = rows.slice(-252);
+      const last3y = rows.slice(-756);
+
+      const ranges = [
+        { lbl: "Gün İçi", ...getPeriodStats([last], last.close, prev.close) },
+        { lbl: "1 Ay", ...getPeriodStats(last22, last.close) },
+        { lbl: "Yılbaşından", ...getPeriodStats(ytdRows, last.close) },
+        { lbl: "1 Yıl", ...getPeriodStats(last1y, last.close) },
+        { lbl: "3 Yıl", ...getPeriodStats(last3y, last.close) },
+        { lbl: `Alımdan (${daysHeld}g)`, ...getPeriodStats(sinceBuy, last.close, cfg.buyPrice) }
+      ];
+
+      return { cfg, rows, sinceBuy, last, dailyPct, diffTL, pnlPct, daysHeld, rsiVal, ranges };
     }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ["overview", "KRDMD", "KCAER", "portfolio"].forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        if (btn) btn.className = `${t === tab ? "tab-active" : "tab-inactive"} flex-1 sm:flex-none px-2.5 sm:px-4 py-1.5 rounded-md text-[11px] sm:text-sm font-semibold whitespace-nowrap`;
+      });
+      render();
+    }
+
+    function setChartMode(mode) { chartMode = mode; render(); }
+    function toggleSMA() { showSMA = !showSMA; render(); }
+    function setTf1(tf) { tf1 = tf; render(); }
+    function setTf2(tf) { tf2 = tf; render(); }
+    function setRsiPeriod(p) { rsiPeriod = p; render(); }
 
     function render() {
       disposeCharts();
@@ -188,33 +237,126 @@
       const list = tickers.map(t => getMetrics(t));
       const avgPnl = list.reduce((a, m) => a + m.pnlPct, 0) / list.length;
       const ok = avgPnl >= 0;
+
       app.innerHTML = `
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-4 px-0.5">
-          <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-200">
-            <div class="text-[10px] font-semibold text-slate-500 uppercase">Sepet Performansı</div>
-            <div class="text-xl font-extrabold mt-0.5 ${ok ? "text-emerald-700" : "text-red-600"}">${ok ? "▲ +" : "▼ "}${avgPnl.toFixed(2)}%</div>
-            <div class="text-[10px] text-slate-500">01.09.2026 bazlı</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Sepet Performansı</div>
+            <div class="text-2xl font-extrabold mt-1 tabular-nums ${ok ? "text-emerald-700" : "text-red-600"}">${ok ? "▲ +" : "▼ "}${avgPnl.toFixed(2)}%</div>
+            <div class="text-xs text-slate-500 mt-0.5">01.09.2026 bazlı eşit ağırlıklı sepet</div>
           </div>
-          <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-200 flex flex-col justify-between">
-            <div class="text-[10px] font-semibold text-slate-500 uppercase">Takip (${tickers.length} Hisse)</div>
-            <button onclick="switchTab('portfolio')" class="mt-1.5 w-full bg-slate-900 text-white text-[11px] font-bold py-2 rounded-lg">Sepet Endeksi →</button>
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Takip (${tickers.length} Hisse)</span>
+              <!-- Kompakt ve şık RSI Periyot Seçici (9 / 14 / 21) -->
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-semibold text-slate-400">RSI:</span>
+                <div class="inline-flex bg-slate-100 p-0.5 rounded-md border border-slate-200/80">
+                  ${[9, 14, 21].map(p => `
+                    <button onclick="setRsiPeriod(${p})" class="px-1.5 py-0.5 text-[10px] font-bold rounded transition-colors ${rsiPeriod === p ? "bg-slate-900 text-white shadow-sm" : "text-slate-500 hover:text-slate-800"}">${p}</button>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+            <button onclick="switchTab('portfolio')" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition-colors">
+              Sepet Endeksi Grafiğine Git →
+            </button>
           </div>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-4 px-0.5">
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
           ${list.map(m => {
-            const pCol = m.pnlPct >= 0 ? "text-emerald-700 bg-emerald-50 border-emerald-200" : "text-red-600 bg-red-50 border-red-200";
+            const isUp = m.pnlPct >= 0;
+            const pCol = isUp ? "text-emerald-700 bg-emerald-50 border-emerald-200" : "text-red-600 bg-red-50 border-red-200";
+            const dColor = m.dailyPct >= 0 ? "text-emerald-700" : "text-red-600";
+            const rsiSt = getRsiStyle(m.rsiVal);
             return `
-              <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-200 flex flex-col gap-2.5">
-                <div class="flex items-start justify-between">
-                  <div><h2 class="text-base font-extrabold text-slate-900">${m.cfg.ticker}</h2><p class="text-[11px] text-slate-500">${m.cfg.name}</p></div>
-                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${pCol}">${m.pnlPct >= 0 ? "KÂR +" : "ZARAR "}${m.pnlPct.toFixed(2)}%</span>
+              <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col gap-3.5">
+                <!-- Üst Başlık -->
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <h2 class="text-lg font-extrabold text-slate-900 tracking-tight">${m.cfg.ticker}</h2>
+                      <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-medium">${m.cfg.sector || ""}</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">${m.cfg.name}</p>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <span class="inline-flex items-center gap-1 text-xs font-extrabold px-2.5 py-1 rounded-lg border ${pCol} tabular-nums">
+                      ${isUp ? "▲" : "▼"} ${isUp ? "+" : ""}${m.pnlPct.toFixed(2)}%
+                    </span>
+                    <div class="text-[10.5px] font-semibold mt-0.5 ${isUp ? "text-emerald-700" : "text-red-600"} tabular-nums">
+                      ${m.diffTL >= 0 ? "+" : ""}${m.diffTL.toFixed(2)} TL / lot
+                    </div>
+                  </div>
                 </div>
-                <div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-lg p-2 border border-slate-100 text-center">
-                  <div><div class="text-[10px] text-slate-500">Son</div><div class="text-xs font-bold">${m.last.close.toFixed(2)}</div><div class="text-[10px] font-semibold ${m.dailyPct >= 0 ? "text-emerald-700" : "text-red-600"}">${m.dailyPct >= 0 ? "+" : ""}${m.dailyPct.toFixed(2)}%</div></div>
-                  <div><div class="text-[10px] text-slate-500">Maliyet</div><div class="text-xs font-bold">${m.cfg.buyPrice.toFixed(2)}</div><div class="text-[10px] text-slate-500">${fmtDateTR(m.cfg.buyDate)}</div></div>
-                  <div><div class="text-[10px] text-slate-500">RSI(14)</div><div class="text-xs font-bold">${m.rsi14}</div><div class="text-[10px] text-slate-500">${m.daysHeld} Gün</div></div>
+
+                <!-- Ana Veri Şeridi: Maliyet | Son Fiyat | RSI (Seçili Periyot) -->
+                <div class="grid grid-cols-3 divide-x divide-slate-200 bg-slate-50 rounded-xl border border-slate-200/80 py-2.5">
+                  <div class="px-2 text-center">
+                    <div class="text-[10px] font-semibold uppercase text-slate-400">Maliyet</div>
+                    <div class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 tabular-nums">${m.cfg.buyPrice.toFixed(2)}</div>
+                    <div class="text-[10px] text-slate-500 mt-0.5">${fmtDateTR(m.cfg.buyDate)}</div>
+                  </div>
+                  <div class="px-2 text-center">
+                    <div class="text-[10px] font-semibold uppercase text-slate-400">Son Fiyat</div>
+                    <div class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 tabular-nums">${m.last.close.toFixed(2)}</div>
+                    <div class="text-[10px] font-bold mt-0.5 ${dColor} tabular-nums">${m.dailyPct >= 0 ? "+" : ""}${m.dailyPct.toFixed(2)}%</div>
+                  </div>
+                  <div class="px-2 text-center flex flex-col items-center justify-center">
+                    <div class="text-[10px] font-semibold uppercase text-slate-400">RSI (${rsiPeriod})</div>
+                    <div class="mt-0.5 px-2 py-0.5 rounded-md border ${rsiSt.bg}">
+                      <span class="text-xs sm:text-sm font-extrabold ${rsiSt.text} tabular-nums">${m.rsiVal}</span>
+                    </div>
+                    <div class="text-[9.5px] font-bold ${rsiSt.text} mt-0.5">${rsiSt.label}</div>
+                  </div>
                 </div>
-                <div class="flex items-center justify-between"><span class="text-[11px] text-slate-500">D: <b>${m.low1m.toFixed(2)}</b> • R: <b>${m.high1m.toFixed(2)}</b></span><button onclick="switchTab('${m.cfg.ticker}')" class="text-[11px] font-bold text-slate-900">Grafik →</button></div>
+
+                <!-- Getiri Bilgileri (Yeni Format + Turuncu Dikey Maliyet Çizgisi) -->
+                <div class="pt-0.5">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-extrabold text-slate-900">Getiri Bilgileri</span>
+                    <span class="text-[10px] font-medium text-slate-500 flex items-center gap-1">
+                      <span class="inline-block w-[2.5px] h-2.5 bg-amber-500 rounded-full"></span> Maliyet: ${m.cfg.buyPrice.toFixed(2)} TL
+                    </span>
+                  </div>
+                  <div class="space-y-2.5">
+                    ${m.ranges.map(r => {
+                      const span = Math.max(r.high - r.low, 0.01);
+                      const pctPos = Math.min(100, Math.max(0, ((m.last.close - r.low) / span) * 100));
+                      const buyInRange = m.cfg.buyPrice >= r.low && m.cfg.buyPrice <= r.high;
+                      const buyPct = buyInRange ? Math.min(100, Math.max(0, ((m.cfg.buyPrice - r.low) / span) * 100)) : null;
+                      const isPos = r.pct >= 0;
+                      const barCol = isPos ? "bg-emerald-500" : "bg-red-500";
+                      const txtCol = isPos ? "text-emerald-600" : "text-red-500";
+                      return `
+                        <div class="flex items-center gap-3 tabular-nums">
+                          <div class="w-24 shrink-0">
+                            <div class="text-[11px] font-bold text-slate-800 leading-tight">${r.lbl}</div>
+                            <div class="text-[10.5px] font-semibold ${txtCol} leading-tight mt-0.5">%${r.pct.toFixed(2)}</div>
+                          </div>
+                          <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between text-[10px] text-slate-500 font-medium mb-1">
+                              <span>${r.low.toFixed(2)}</span>
+                              <span>${r.high.toFixed(2)}</span>
+                            </div>
+                            <div class="relative h-1.5 bg-slate-200 rounded-full">
+                              ${buyPct !== null ? `<div title="Maliyet: ${m.cfg.buyPrice.toFixed(2)} TL" class="absolute -top-1 -bottom-1 w-[2px] bg-amber-500 z-10 rounded-full" style="left: ${buyPct.toFixed(1)}%"></div>` : ""}
+                              <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-1.5 rounded-full ${barCol} shadow-sm z-20" style="left: ${pctPos.toFixed(1)}%"></div>
+                            </div>
+                          </div>
+                        </div>`;
+                    }).join("")}
+                  </div>
+                </div>
+
+                <!-- Alt Aksiyon -->
+                <div class="flex items-center justify-between pt-2.5 border-t border-slate-100">
+                  <span class="text-[11px] text-slate-500">Pozisyon: <b class="text-slate-700">${m.daysHeld} Gün</b></span>
+                  <button onclick="switchTab('${m.cfg.ticker}')" class="text-xs font-bold text-slate-900 bg-slate-100 hover:bg-slate-900 hover:text-white px-3 py-1.5 rounded-lg transition-colors">
+                    Detaylı Grafik →
+                  </button>
+                </div>
               </div>`;
           }).join("")}
         </div>`;
@@ -224,25 +366,26 @@
       const m = getMetrics(ticker);
       const ok = m.pnlPct >= 0;
       const mob = isMobile();
+
       app.innerHTML = `
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-1.5 sm:gap-3 px-0.5">
-          <div class="bg-white rounded-xl p-2.5 shadow-sm border border-slate-200">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3">
+          <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-200">
             <div class="text-[10px] text-slate-500 font-semibold">${m.cfg.ticker} • Son Fiyat</div>
-            <div class="text-lg font-extrabold text-slate-900">${m.last.close.toFixed(2)} TL</div>
-            <div class="text-[10px] font-bold ${m.dailyPct >= 0 ? "text-emerald-700" : "text-red-600"}">${m.dailyPct >= 0 ? "▲ +" : "▼ "}${m.dailyPct.toFixed(2)}% Günlük</div>
+            <div class="text-lg font-extrabold text-slate-900 tabular-nums">${m.last.close.toFixed(2)} TL</div>
+            <div class="text-[10.5px] font-bold ${m.dailyPct >= 0 ? "text-emerald-700" : "text-red-600"}">${m.dailyPct >= 0 ? "▲ +" : "▼ "}${m.dailyPct.toFixed(2)}% Günlük</div>
           </div>
-          <div class="bg-white rounded-xl p-2.5 shadow-sm border border-slate-200">
+          <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-200">
             <div class="text-[10px] text-slate-500 font-semibold">Net Kâr / Zarar</div>
-            <div class="text-lg font-extrabold ${ok ? "text-emerald-700" : "text-red-600"}">${ok ? "+" : ""}${m.pnlPct.toFixed(2)}%</div>
-            <div class="text-[10px] font-semibold ${ok ? "text-emerald-700" : "text-red-600"}">${m.diffTL >= 0 ? "+" : ""}${m.diffTL.toFixed(2)} TL / lot</div>
+            <div class="text-lg font-extrabold tabular-nums ${ok ? "text-emerald-700" : "text-red-600"}">${ok ? "+" : ""}${m.pnlPct.toFixed(2)}%</div>
+            <div class="text-[10.5px] font-semibold ${ok ? "text-emerald-700" : "text-red-600"}">${m.diffTL >= 0 ? "+" : ""}${m.diffTL.toFixed(2)} TL / lot</div>
           </div>
-          <div class="bg-white rounded-xl p-2.5 shadow-sm border border-slate-200">
+          <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-200">
             <div class="text-[10px] text-slate-500 font-semibold">Maliyet (${m.daysHeld}g)</div>
-            <div class="text-lg font-extrabold text-slate-900">${m.cfg.buyPrice.toFixed(2)} TL</div>
+            <div class="text-lg font-extrabold text-slate-900 tabular-nums">${m.cfg.buyPrice.toFixed(2)} TL</div>
             <div class="text-[10px] text-slate-500">${fmtDateTR(m.cfg.buyDate)}</div>
           </div>
-          <div class="bg-white rounded-xl p-2.5 shadow-sm border border-slate-200 flex flex-col justify-between">
-            <div class="text-[10px] text-slate-500 font-semibold">Görünüm</div>
+          <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-200 flex flex-col justify-between">
+            <div class="text-[10px] text-slate-500 font-semibold">Grafik Görünümü</div>
             <div class="flex items-center gap-1 mt-1">
               <button onclick="setChartMode('candle')" class="flex-1 text-[10px] font-bold py-1.5 rounded-md ${chartMode === "candle" ? "pill-active" : "pill-inactive"}">Mum</button>
               <button onclick="setChartMode('line')" class="flex-1 text-[10px] font-bold py-1.5 rounded-md ${chartMode === "line" ? "pill-active" : "pill-inactive"}">Çizgi</button>
@@ -251,38 +394,105 @@
           </div>
         </div>
 
-        <section class="bg-white rounded-xl sm:rounded-2xl pt-2.5 pb-1 px-0 sm:p-4 shadow-sm border border-slate-200 overflow-hidden">
-          <div class="flex items-center justify-between gap-2 px-2.5 sm:px-0 mb-1.5">
-            <h2 class="text-xs sm:text-base font-extrabold">1. Son 1 Yıl Teknik</h2>
-            <div class="flex items-center gap-0.5 bg-slate-100 p-0.5 rounded-lg">
-              <button onclick="setTf1('daily')" class="px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-bold ${tf1 === "daily" ? "pill-active" : "text-slate-600"}">G</button>
-              <button onclick="setTf1('weekly')" class="px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-bold ${tf1 === "weekly" ? "pill-active" : "text-slate-600"}">H</button>
-              <button onclick="setTf1('monthly')" class="px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-bold ${tf1 === "monthly" ? "pill-active" : "text-slate-600"}">A</button>
+        <!-- 1. Grafik: Tüm Zamanlar Teknik -->
+        <section class="bg-white rounded-2xl p-3 sm:p-5 shadow-sm border border-slate-200">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">1. Tüm Zamanlar Teknik Görünüm</h2>
+              <p class="text-[11px] text-slate-500">Yakınlaştırmak için fare tekerleğini veya alttaki kaydırıcıyı kullanın</p>
+            </div>
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl self-start">
+              <button onclick="setTf1('daily')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${tf1 === "daily" ? "pill-active" : "text-slate-600 hover:bg-slate-200"}">Günlük</button>
+              <button onclick="setTf1('weekly')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${tf1 === "weekly" ? "pill-active" : "text-slate-600 hover:bg-slate-200"}">Haftalık</button>
+              <button onclick="setTf1('monthly')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${tf1 === "monthly" ? "pill-active" : "text-slate-600 hover:bg-slate-200"}">Aylık</button>
+              <button onclick="setTf1('yearly')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${tf1 === "yearly" ? "pill-active" : "text-slate-600 hover:bg-slate-200"}">Yıllık</button>
             </div>
           </div>
-          <div id="chart-1y" class="chart-box"></div>
+          <div id="chart-all" class="chart-box"></div>
         </section>
 
-        <section class="bg-white rounded-xl sm:rounded-2xl pt-2.5 pb-1 px-0 sm:p-4 shadow-sm border border-slate-200 overflow-hidden">
-          <div class="flex items-center justify-between gap-2 px-2.5 sm:px-0 mb-1.5">
-            <h2 class="text-xs sm:text-base font-extrabold">2. Alımdan Bugüne (${fmtDateTR(m.cfg.buyDate)})</h2>
-            <div class="flex items-center gap-0.5 bg-slate-100 p-0.5 rounded-lg">
-              <button onclick="setTf2('daily')" class="px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-bold ${tf2 === "daily" ? "pill-active" : "text-slate-600"}">G</button>
-              <button onclick="setTf2('weekly')" class="px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-bold ${tf2 === "weekly" ? "pill-active" : "text-slate-600"}">H</button>
-              <button onclick="setTf2('monthly')" class="px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-bold ${tf2 === "monthly" ? "pill-active" : "text-slate-600"}">A</button>
+        <!-- 2. Grafik: Alımdan Bugüne Trend -->
+        <section class="bg-white rounded-2xl p-3 sm:p-5 shadow-sm border border-slate-200">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">2. Alımdan Bugüne (${fmtDateTR(m.cfg.buyDate)})</h2>
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl self-start">
+              <button onclick="setTf2('daily')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${tf2 === "daily" ? "pill-active" : "text-slate-600 hover:bg-slate-200"}">Günlük</button>
+              <button onclick="setTf2('weekly')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${tf2 === "weekly" ? "pill-active" : "text-slate-600 hover:bg-slate-200"}">Haftalık</button>
+              <button onclick="setTf2('monthly')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${tf2 === "monthly" ? "pill-active" : "text-slate-600 hover:bg-slate-200"}">Aylık</button>
             </div>
           </div>
           <div id="chart-buy" class="chart-box"></div>
         </section>
 
-        <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-200">
-          <h3 class="text-xs font-extrabold text-slate-900 mb-2">Güncel KAP & Haber Başlıkları</h3>
-          <div class="space-y-1.5">
-            ${m.cfg.news.map(n => `<div class="p-2 rounded-lg bg-slate-50 border border-slate-100"><div class="text-[10px] text-slate-500">${n.date}</div><div class="text-xs font-bold text-slate-900">${n.title}</div></div>`).join("")}
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 mb-2">Güncel KAP & Haber Başlıkları</h3>
+          <div class="space-y-2">
+            ${(m.cfg.news || []).map(n => `
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="text-[10px] text-slate-500">${n.date || "Güncel"} • ${n.impact || "Nötr"}</div>
+                <div class="text-xs font-bold text-slate-900 mt-0.5">${n.title}</div>
+              </div>`).join("")}
           </div>
         </div>`;
-      drawPriceChart("chart-1y", m.rows, tf1, { isSinceBuy: false, buyPrice: m.cfg.buyPrice, zoomStart: tf1 === "daily" ? (mob ? 84 : 70) : 0 });
+
+      drawPriceChart("chart-all", m.rows, tf1, { isSinceBuy: false, buyPrice: m.cfg.buyPrice, zoomStart: tf1 === "daily" ? (mob ? 88 : 75) : 0 });
       drawPriceChart("chart-buy", m.sinceBuy, tf2, { isSinceBuy: true, buyPrice: m.cfg.buyPrice, zoomStart: 0 });
+    }
+
+    function renderPortfolio(app) {
+      const m1 = getMetrics("KRDMD");
+      const m2 = getMetrics("KCAER");
+      const avgPnl = (m1.pnlPct + m2.pnlPct) / 2;
+      const ok = avgPnl >= 0;
+
+      app.innerHTML = `
+        <div class="grid grid-cols-3 gap-2 sm:gap-4">
+          <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-200 text-center sm:text-left">
+            <div class="text-[10px] font-semibold text-slate-500 uppercase">Sepet</div>
+            <div class="text-base sm:text-2xl font-extrabold mt-0.5 tabular-nums ${ok ? "text-emerald-700" : "text-red-600"}">${ok ? "+" : ""}${avgPnl.toFixed(2)}%</div>
+            <div class="text-[10px] text-slate-500">${(100 + avgPnl).toFixed(1)} puan</div>
+          </div>
+          <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-200 text-center sm:text-left">
+            <div class="text-[10px] font-semibold text-slate-500 uppercase">KRDMD</div>
+            <div class="text-base sm:text-xl font-extrabold mt-0.5 tabular-nums ${m1.pnlPct >= 0 ? "text-emerald-700" : "text-red-600"}">${m1.pnlPct >= 0 ? "+" : ""}${m1.pnlPct.toFixed(2)}%</div>
+            <div class="text-[10px] text-slate-500">${m1.last.close.toFixed(2)} TL</div>
+          </div>
+          <div class="bg-white rounded-xl p-3 shadow-sm border border-slate-200 text-center sm:text-left">
+            <div class="text-[10px] font-semibold text-slate-500 uppercase">KCAER</div>
+            <div class="text-base sm:text-xl font-extrabold mt-0.5 tabular-nums ${m2.pnlPct >= 0 ? "text-emerald-700" : "text-red-600"}">${m2.pnlPct >= 0 ? "+" : ""}${m2.pnlPct.toFixed(2)}%</div>
+            <div class="text-[10px] text-slate-500">${m2.last.close.toFixed(2)} TL</div>
+          </div>
+        </div>
+        <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900 mb-3">Sepet Endeksi Karşılaştırması (Baz = 100)</h2>
+          <div id="chart-portfolio" class="chart-box"></div>
+        </section>`;
+
+      const dom = document.getElementById("chart-portfolio");
+      if (!dom) return;
+      const chart = echarts.init(dom);
+      activeCharts.push(chart);
+
+      const s1 = m1.sinceBuy;
+      const s2 = m2.sinceBuy;
+      const len = Math.min(s1.length, s2.length);
+      const dates = s1.slice(-len).map(r => fmtDateShort(r.date));
+      const idx1 = s1.slice(-len).map(r => Number(((r.close / m1.cfg.buyPrice) * 100).toFixed(2)));
+      const idx2 = s2.slice(-len).map(r => Number(((r.close / m2.cfg.buyPrice) * 100).toFixed(2)));
+      const avg = idx1.map((v, i) => Number(((v + idx2[i]) / 2).toFixed(2)));
+
+      chart.setOption({
+        tooltip: { trigger: "axis" },
+        legend: { top: 0, textStyle: { fontSize: 11 } },
+        grid: { left: 40, right: 20, top: 36, bottom: 30 },
+        xAxis: { type: "category", data: dates, axisLabel: { fontSize: 10, color: "#64748b" } },
+        yAxis: { type: "value", scale: true, axisLabel: { fontSize: 10, color: "#64748b" } },
+        series: [
+          { name: "Sepet Ortalaması", type: "line", data: avg, showSymbol: false, lineStyle: { color: "#0f172a", width: 2.5 } },
+          { name: "KRDMD", type: "line", data: idx1, showSymbol: false, lineStyle: { color: "#0284c7", width: 1.5, type: "dashed" } },
+          { name: "KCAER", type: "line", data: idx2, showSymbol: false, lineStyle: { color: "#d97706", width: 1.5, type: "dashed" } }
+        ]
+      });
     }
 
     function drawPriceChart(elId, rawRows, tf, opts) {
@@ -296,124 +506,81 @@
       const labels = data.map(d => d.label);
       const closes = data.map(d => d.close);
       const ohlc = data.map(d => [d.open, d.close, d.low, d.high]);
-      const vols = data.map(d => ({ value: Number((d.volume / 1e6).toFixed(2)), itemStyle: { color: d.close >= d.open ? "rgba(21,128,61,0.35)" : "rgba(220,38,38,0.35)" } }));
+      const vols = data.map(d => ({
+        value: Number((d.volume / 1e6).toFixed(2)),
+        itemStyle: { color: d.close >= d.open ? "rgba(21,128,61,0.35)" : "rgba(220,38,38,0.35)" }
+      }));
+
       const pHigh = Math.max(...data.map(d => d.high));
       const pLow = Math.min(...data.map(d => d.low));
       const inProfit = closes[closes.length - 1] >= opts.buyPrice;
+
       const markLineData = [
         { yAxis: pHigh, lineStyle: { color: "#64748b", type: "dashed", width: 1 }, label: { formatter: `R: ${pHigh.toFixed(2)}`, position: "insideEndTop", color: "#334155", fontSize: 9.5, fontWeight: "bold" } },
         { yAxis: pLow, lineStyle: { color: "#64748b", type: "dashed", width: 1 }, label: { formatter: `D: ${pLow.toFixed(2)}`, position: "insideEndBottom", color: "#334155", fontSize: 9.5, fontWeight: "bold" } },
         ...(opts.isSinceBuy ? [{ yAxis: opts.buyPrice, lineStyle: { color: "#d97706", type: "dashed", width: 1.5 }, label: { formatter: `Maliyet: ${opts.buyPrice.toFixed(2)}`, position: "insideStartTop", color: "#92400e", fontSize: 9.5, fontWeight: "bold" } }] : [])
       ];
+
       const series = [];
       if (chartMode === "candle") {
-        series.push({ name: "Fiyat", type: "candlestick", data: ohlc, itemStyle: { color: "#15803d", color0: "#dc2626", borderColor: "#15803d", borderColor0: "#dc2626" }, markLine: { symbol: "none", silent: true, data: markLineData }, markPoint: opts.isSinceBuy ? { data: [{ coord: [0, opts.buyPrice], value: "AL", itemStyle: { color: "#0f172a" }, symbolSize: 28, label: { color: "#fff", fontSize: 8.5, fontWeight: "bold" } }] } : undefined });
+        series.push({
+          name: "Fiyat", type: "candlestick", data: ohlc,
+          itemStyle: { color: "#15803d", color0: "#dc2626", borderColor: "#15803d", borderColor0: "#dc2626" },
+          markLine: { symbol: "none", silent: true, data: markLineData }
+        });
       } else {
-        series.push({ name: "Fiyat", type: "line", data: closes, showSymbol: false, lineStyle: { color: "#0f172a", width: 2 }, areaStyle: { color: "rgba(15,23,42,0.06)" }, markLine: { symbol: "none", silent: true, data: markLineData } });
+        series.push({
+          name: "Fiyat", type: "line", data: closes, showSymbol: false,
+          lineStyle: { color: "#0f172a", width: 2 },
+          areaStyle: { color: "rgba(15,23,42,0.06)" },
+          markLine: { symbol: "none", silent: true, data: markLineData }
+        });
       }
-      if (showSMA) series.push({ name: "SMA 5", type: "line", data: calcSMA(closes, 5), showSymbol: false, lineStyle: { color: "#0284c7", width: 1.3 } }, { name: "SMA 20", type: "line", data: calcSMA(closes, 20), showSymbol: false, lineStyle: { color: "#d97706", width: 1.3 } });
-      if (opts.isSinceBuy) series.push({ name: "Trend", type: "line", data: calcLinearTrend(closes), showSymbol: false, lineStyle: { color: inProfit ? "#15803d" : "#dc2626", type: "dashed", width: 1.6 } });
-      series.push({ name: "Hacim (Mn)", type: "bar", xAxisIndex: 1, yAxisIndex: 1, data: vols });
 
-      const dataZoom = [{ type: "inside", xAxisIndex: [0, 1], start: opts.zoomStart, end: 100 }];
-      if (!mob) dataZoom.push({ type: "slider", xAxisIndex: [0, 1], bottom: 2, height: 16, start: opts.zoomStart, end: 100 });
+      if (showSMA) {
+        series.push(
+          { name: "SMA 5", type: "line", data: calcSMA(closes, 5), showSymbol: false, lineStyle: { color: "#0284c7", width: 1.3 } },
+          { name: "SMA 20", type: "line", data: calcSMA(closes, 20), showSymbol: false, lineStyle: { color: "#d97706", width: 1.3 } }
+        );
+      }
+
+      if (opts.isSinceBuy) {
+        series.push({ name: "Trend", type: "line", data: calcLinearTrend(closes), showSymbol: false, lineStyle: { color: inProfit ? "#15803d" : "#dc2626", type: "dashed", width: 1.6 } });
+      }
+
+      series.push({ name: "Hacim (Mn)", type: "bar", xAxisIndex: 1, yAxisIndex: 1, data: vols });
 
       chart.setOption({
         animationDuration: 250,
-        tooltip: { trigger: "axis", axisPointer: { type: "cross" }, backgroundColor: "#fff", borderColor: "#cbd5e1", textStyle: { color: "#0f172a", fontSize: 11 }, formatter: p => { const d = data[p[0].dataIndex]; return `<b>${d.tooltipDate}</b><br/>Açılış: <b>${d.open.toFixed(2)}</b><br/>Yüksek: <b>${d.high.toFixed(2)}</b><br/>Düşük: <b>${d.low.toFixed(2)}</b><br/>Kapanış: <b>${d.close.toFixed(2)}</b><br/>Hacim: <b>${(d.volume / 1e6).toFixed(2)} Mn</b>`; } },
+        tooltip: {
+          trigger: "axis",
+          axisPointer: { type: "cross" },
+          formatter: p => {
+            const d = data[p[0].dataIndex];
+            return `<b>${d.tooltipDate}</b><br/>Açılış: <b>${d.open.toFixed(2)}</b><br/>Yüksek: <b>${d.high.toFixed(2)}</b><br/>Düşük: <b>${d.low.toFixed(2)}</b><br/>Kapanış: <b>${d.close.toFixed(2)}</b><br/>Hacim: <b>${(d.volume / 1e6).toFixed(2)} Mn</b>`;
+          }
+        },
         grid: [
-          { left: 0, right: mob ? 0 : 48, top: 10, height: mob ? "68%" : "59%" },
-          { left: 0, right: mob ? 0 : 48, top: mob ? "80%" : "71%", height: "14%" }
+          { left: 8, right: mob ? 6 : 48, top: 12, height: "58%" },
+          { left: 8, right: mob ? 6 : 48, top: "73%", height: "14%" }
         ],
         xAxis: [
-          { type: "category", data: labels, boundaryGap: true, axisLabel: { show: false } },
-          { type: "category", gridIndex: 1, data: labels, axisLabel: { color: "#475569", fontSize: 9, margin: 4 } }
+          { type: "category", data: labels, axisLabel: { show: false } },
+          { type: "category", gridIndex: 1, data: labels, axisLabel: { color: "#475569", fontSize: 9.5 } }
         ],
         yAxis: [
-          {
-            scale: true,
-            position: "right",
-            splitLine: { lineStyle: { color: "#e2e8f0" } },
-            axisLabel: { inside: mob, color: "#334155", fontSize: 9.5, margin: 4, backgroundColor: mob ? "rgba(255,255,255,0.75)" : "transparent", padding: mob ? [1, 3] : 0, borderRadius: 2 }
-          },
-          {
-            gridIndex: 1,
-            position: "right",
-            splitNumber: 1,
-            axisLabel: { inside: mob, color: "#64748b", fontSize: 8.5, margin: 4, formatter: v => `${v}M` },
-            splitLine: { show: false }
-          }
+          { scale: true, position: "right", splitLine: { lineStyle: { color: "#e2e8f0" } }, axisLabel: { color: "#334155", fontSize: 9.5 } },
+          { gridIndex: 1, position: "right", splitNumber: 1, axisLabel: { color: "#64748b", fontSize: 8.5, formatter: v => `${v}M` }, splitLine: { show: false } }
         ],
-        dataZoom,
+        dataZoom: [
+          { type: "inside", xAxisIndex: [0, 1], start: opts.zoomStart, end: 100 },
+          { type: "slider", xAxisIndex: [0, 1], bottom: 0, height: 18, start: opts.zoomStart, end: 100 }
+        ],
         series
       });
     }
 
-    function renderPortfolio(app) {
-      const m1 = getMetrics("KRDMD");
-      const m2 = getMetrics("KCAER");
-      const avgPnl = (m1.pnlPct + m2.pnlPct) / 2;
-      const ok = avgPnl >= 0;
-      const mob = isMobile();
-      app.innerHTML = `
-        <div class="grid grid-cols-3 gap-1.5 sm:gap-4 px-0.5">
-          <div class="bg-white rounded-xl p-2 sm:p-4 shadow-sm border border-slate-200 text-center sm:text-left">
-            <div class="text-[9px] sm:text-xs font-semibold text-slate-500 uppercase">Sepet</div>
-            <div class="text-sm sm:text-2xl font-extrabold mt-0.5 ${ok ? "text-emerald-700" : "text-red-600"}">${ok ? "+" : ""}${avgPnl.toFixed(2)}%</div>
-            <div class="text-[9px] sm:text-xs text-slate-500">${(100 + avgPnl).toFixed(1)} puan</div>
-          </div>
-          <div class="bg-white rounded-xl p-2 sm:p-4 shadow-sm border border-slate-200 text-center sm:text-left">
-            <div class="text-[9px] sm:text-xs font-semibold text-slate-500 uppercase">KRDMD</div>
-            <div class="text-sm sm:text-xl font-extrabold mt-0.5 ${m1.pnlPct >= 0 ? "text-emerald-700" : "text-red-600"}">${m1.pnlPct >= 0 ? "+" : ""}${m1.pnlPct.toFixed(2)}%</div>
-            <div class="text-[9px] sm:text-xs text-slate-500">${m1.last.close.toFixed(2)} TL</div>
-          </div>
-          <div class="bg-white rounded-xl p-2 sm:p-4 shadow-sm border border-slate-200 text-center sm:text-left">
-            <div class="text-[9px] sm:text-xs font-semibold text-slate-500 uppercase">KCAER</div>
-            <div class="text-sm sm:text-xl font-extrabold mt-0.5 ${m2.pnlPct >= 0 ? "text-emerald-700" : "text-red-600"}">${m2.pnlPct >= 0 ? "+" : ""}${m2.pnlPct.toFixed(2)}%</div>
-            <div class="text-[9px] sm:text-xs text-slate-500">${m2.last.close.toFixed(2)} TL</div>
-          </div>
-        </div>
-        <section class="bg-white rounded-xl sm:rounded-2xl pt-2.5 pb-1 px-0 sm:p-4 shadow-sm border border-slate-200 overflow-hidden">
-          <div class="flex items-center justify-between gap-2 px-2.5 sm:px-0 mb-1.5">
-            <h2 class="text-xs sm:text-base font-extrabold">Sepet Endeksi (01.09.2026 = 100)</h2>
-            <div class="flex items-center gap-0.5 bg-slate-100 p-0.5 rounded-lg">
-              <button onclick="setTfPortfolio('daily')" class="px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-bold ${tfPortfolio === "daily" ? "pill-active" : "text-slate-600"}">G</button>
-              <button onclick="setTfPortfolio('weekly')" class="px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-bold ${tfPortfolio === "weekly" ? "pill-active" : "text-slate-600"}">H</button>
-              <button onclick="setTfPortfolio('monthly')" class="px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-bold ${tfPortfolio === "monthly" ? "pill-active" : "text-slate-600"}">A</button>
-            </div>
-          </div>
-          <div id="chart-portfolio" class="chart-box"></div>
-        </section>`;
-      const dom = document.getElementById("chart-portfolio");
-      if (!dom) return;
-      const chart = echarts.init(dom);
-      activeCharts.push(chart);
-      const d1 = aggregateOHLC(m1.sinceBuy, tfPortfolio);
-      const d2 = aggregateOHLC(m2.sinceBuy, tfPortfolio);
-      const idx1 = d1.map(d => Number(((d.close / m1.cfg.buyPrice) * 100).toFixed(2)));
-      const idx2 = d2.map(d => Number(((d.close / m2.cfg.buyPrice) * 100).toFixed(2)));
-      const basket = idx1.map((v, i) => Number(((v + (idx2[i] ?? v)) / 2).toFixed(2)));
-
-      const dataZoom = [{ type: "inside", start: 0, end: 100 }];
-      if (!mob) dataZoom.push({ type: "slider", bottom: 4, height: 16, start: 0, end: 100 });
-
-      chart.setOption({
-        animationDuration: 250,
-        tooltip: { trigger: "axis", backgroundColor: "#fff", borderColor: "#cbd5e1", textStyle: { color: "#0f172a", fontSize: 11 } },
-        legend: { top: 2, left: 6, selected: { "Sepet": true, "KRDMD": false, "KCAER": false }, textStyle: { color: "#334155", fontSize: 10.5, fontWeight: "bold" } },
-        grid: { left: 0, right: mob ? 0 : 48, top: 32, bottom: mob ? 24 : 44 },
-        xAxis: { type: "category", data: d1.map(d => d.label), axisLabel: { color: "#475569", fontSize: 9, margin: 4 } },
-        yAxis: { scale: true, position: "right", splitLine: { lineStyle: { color: "#e2e8f0" } }, axisLabel: { inside: mob, color: "#334155", fontSize: 9.5, margin: 4, backgroundColor: mob ? "rgba(255,255,255,0.75)" : "transparent", padding: mob ? [1, 3] : 0, borderRadius: 2 } },
-        dataZoom,
-        series: [
-          { name: "Sepet", type: "line", data: basket, showSymbol: false, lineStyle: { color: "#0f172a", width: 2.5 }, areaStyle: { color: "rgba(15,23,42,0.08)" }, markLine: { symbol: "none", silent: true, data: [{ yAxis: 100, lineStyle: { color: "#d97706", type: "dashed", width: 1.4 }, label: { formatter: "Başabaş (100)", position: "insideStartTop", color: "#92400e", fontSize: 9.5, fontWeight: "bold" } }] } },
-          { name: "KRDMD", type: "line", data: idx1, showSymbol: false, lineStyle: { color: "#0284c7", width: 1.8 } },
-          { name: "KCAER", type: "line", data: idx2, showSymbol: false, lineStyle: { color: "#15803d", width: 1.8 } }
-        ]
-      });
-    }
-
-    window.addEventListener("resize", () => { activeCharts.forEach(c => { if (c && !c.isDisposed()) c.resize(); }); });
+    window.addEventListener("resize", () => activeCharts.forEach(c => c.resize()));
     render();
   </script>
 </body>
